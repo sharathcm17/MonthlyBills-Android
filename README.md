@@ -2,6 +2,13 @@
 
 A native, offline-first Android recurring-bills tracker built with Kotlin, Jetpack Compose and Room.
 
+## Premium UI refresh (v2.4)
+
+- Refined navy and emerald financial overview with payment progress
+- Cleaner typography, elevated cards, rounded controls and status chips
+- Updated light and dark colour palettes
+- Improved empty state and bill cards
+
 ## Features
 - Add, edit and delete recurring monthly bill templates
 - Each active bill automatically appears for each calendar month; payment status is tracked independently per month (no duplicate bill records are needed)

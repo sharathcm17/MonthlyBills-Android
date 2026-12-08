@@ -32,6 +32,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -45,11 +46,12 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
-private val Green = Color(0xFF16856B)
-private val Orange = Color(0xFFF0A34A)
-private val LightCanvas = Color(0xFFF5F7F8)
-private val LightInk = Color(0xFF17212B)
-private val LightMuted = Color(0xFF75818D)
+private val Green = Color(0xFF087F6B)
+private val Mint = Color(0xFF58D6B2)
+private val Orange = Color(0xFFE6A45B)
+private val LightCanvas = Color(0xFFF3F6F5)
+private val LightInk = Color(0xFF172B2A)
+private val LightMuted = Color(0xFF748581)
 
 class MainActivity : FragmentActivity() {
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -72,8 +74,16 @@ class MainActivity : FragmentActivity() {
                 "light" -> false
                 else -> androidx.compose.foundation.isSystemInDarkTheme()
             }
-            val colors = if (dark) darkColorScheme(primary = Color(0xFF67C7A9), background = Color(0xFF101719), surface = Color(0xFF1A2427), onBackground = Color(0xFFE8F0EF), onSurface = Color(0xFFE8F0EF))
-                else lightColorScheme(primary = Green, background = LightCanvas, surface = Color.White, onBackground = LightInk, onSurface = LightInk)
+            val colors = if (dark) darkColorScheme(
+                primary = Mint, onPrimary = Color(0xFF06251F), secondary = Color(0xFF9DB9B2),
+                background = Color(0xFF0B1220), surface = Color(0xFF141F2E),
+                surfaceVariant = Color(0xFF202D3D), onBackground = Color(0xFFEAF2F0),
+                onSurface = Color(0xFFEAF2F0), onSurfaceVariant = Color(0xFFA5B5B1)
+            ) else lightColorScheme(
+                primary = Green, onPrimary = Color.White, secondary = Color(0xFF577A72),
+                background = LightCanvas, surface = Color.White, surfaceVariant = Color(0xFFE8EFEC),
+                onBackground = LightInk, onSurface = LightInk, onSurfaceVariant = LightMuted
+            )
             MaterialTheme(colorScheme = colors) {
                 if (!unlock) {
                     LockScreen(onUnlock = { authenticate { unlock = true } })
@@ -193,36 +203,57 @@ private fun BillsApp(
         showHistory -> HistoryScreen(bills, payments, onBack = { showHistory = false })
         else -> Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
-            floatingActionButton = { FloatingActionButton(onClick = { editing = null; showEditor = true }, containerColor = Green, contentColor = Color.White) { Icon(Icons.Default.Add, contentDescription = "Add bill") } }
+            floatingActionButton = { FloatingActionButton(onClick = { editing = null; showEditor = true }, shape = RoundedCornerShape(18.dp), containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White, elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 7.dp)) { Icon(Icons.Default.Add, contentDescription = "Add bill", modifier = Modifier.size(27.dp)) } }
         ) { padding ->
-            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("YOUR MONTHLY OVERVIEW", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, letterSpacing = 1.sp)
-                            Text("Monthly Bills", fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("YOUR FINANCES, IN CONTROL", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                            Text("Monthly Bills", fontSize = 29.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
+                            Text("A clearer view of what’s due", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         }
-                        IconButton(onClick = { showHistory = true }) { Icon(Icons.Default.History, contentDescription = "Payment history") }
-                        IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, contentDescription = "Settings") }
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
+                            IconButton(onClick = { showHistory = true }) { Icon(Icons.Default.History, contentDescription = "Payment history", tint = MaterialTheme.colorScheme.onSurface) }
+                        }
+                        Spacer(Modifier.width(7.dp))
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
+                            IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurface) }
+                        }
                     }
                 }
                 item {
-                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (MaterialTheme.colorScheme.background == LightCanvas) LightInk else MaterialTheme.colorScheme.surface)) {
-                        Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                            Text(monthLabel, color = Color(0xFFB7C2CB), fontSize = 14.sp)
-                            Spacer(Modifier.height(7.dp))
-                            Text(fmt.format(total), color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Bold)
-                            Text("Expected bills this month", color = Color(0xFFB7C2CB), fontSize = 12.sp)
-                            Spacer(Modifier.height(16.dp))
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .background(Brush.linearGradient(listOf(Color(0xFF102B35), Color(0xFF0C6559), Color(0xFF087F6B))), RoundedCornerShape(26.dp))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(21.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(monthLabel.uppercase(), color = Color(0xFFB8D8D0), fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.weight(1f))
+                                Surface(color = Color.White.copy(alpha = .13f), shape = RoundedCornerShape(50)) {
+                                    Text("MONTHLY PLAN", color = Color.White, fontSize = 9.sp, letterSpacing = 1.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                                }
+                            }
+                            Spacer(Modifier.height(13.dp))
+                            Text(fmt.format(total), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("Total planned payments", color = Color(0xFFC5DED8), fontSize = 12.sp)
+                            Spacer(Modifier.height(20.dp))
+                            val progress = if (total > 0.0) (paidTotal / total).toFloat().coerceIn(0f, 1f) else 0f
+                            Box(Modifier.fillMaxWidth().height(6.dp).background(Color.White.copy(alpha = .2f), CircleShape)) {
+                                Box(Modifier.fillMaxWidth(progress).height(6.dp).background(Color(0xFF8BE2C6), CircleShape))
+                            }
+                            Spacer(Modifier.height(15.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                SummaryPill("Paid", fmt.format(paidTotal), Color(0xFFB8E6D9))
-                                SummaryPill("Unpaid", "${bills.size - paidIds.size} bills", Color(0xFFFFD6A8))
+                                PremiumSummaryStat("PAID", fmt.format(paidTotal), "✓", Modifier.weight(1f))
+                                PremiumSummaryStat("REMAINING", fmt.format((total - paidTotal).coerceAtLeast(0.0)), "•", Modifier.weight(1f))
+                                PremiumSummaryStat("BILLS", "${bills.size}", "▤", Modifier.weight(1f))
                             }
                         }
                     }
                 }
                 item {
-                    OutlinedTextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Search bills or categories") }, leadingIcon = { Icon(Icons.Default.Search, null) })
+                    OutlinedTextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(17.dp), placeholder = { Text("Search bills or categories") }, leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) }, colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedBorderColor = Color.Transparent, focusedBorderColor = MaterialTheme.colorScheme.primary))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         FilterDropdown(categoryFilter, categories, { categoryFilter = it }, Modifier.weight(1f))
                         FilterDropdown(statusFilter, listOf("All statuses", "Paid", "Pending", "Overdue"), { statusFilter = it }, Modifier.weight(1f))
@@ -230,7 +261,7 @@ private fun BillsApp(
                 }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Bills", fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text("Your bills", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         Text("${filtered.size} shown", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     }
                 }
@@ -261,20 +292,26 @@ private fun FilterDropdown(value: String, options: List<String>, onSelect: (Stri
 }
 
 @Composable
-private fun SummaryPill(label: String, value: String, tint: Color) {
-    Column(Modifier.background(Color(0xFF2B3945), RoundedCornerShape(13.dp)).padding(horizontal = 13.dp, vertical = 9.dp)) {
-        Text(label, color = Color(0xFFB7C2CB), fontSize = 11.sp)
-        Text(value, color = tint, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+private fun PremiumSummaryStat(label: String, value: String, symbol: String, modifier: Modifier = Modifier) {
+    Column(modifier.background(Color.White.copy(alpha = .12f), RoundedCornerShape(15.dp)).padding(horizontal = 11.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(symbol, color = Color(0xFF9BE4CB), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Color(0xFFB9D9D1), fontSize = 9.sp, letterSpacing = .8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(value, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
 @Composable
 private fun EmptyBills(filtered: Boolean) {
-    Card(shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Default.ReceiptLong, null, tint = Green, modifier = Modifier.size(34.dp))
-            Text(if (filtered) "No matching bills" else "No bills added yet", fontWeight = FontWeight.SemiBold)
-            Text(if (filtered) "Try changing your search or filters" else "Tap + to add your first recurring bill", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(68.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .10f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.ReceiptLong, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+            }
+            Text(if (filtered) "No matching bills" else "Your bill list starts here", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(if (filtered) "Try another search or adjust your filters" else "Add your regular payments and keep every due date in one calm, clear place.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         }
     }
 }
@@ -282,10 +319,10 @@ private fun EmptyBills(filtered: Boolean) {
 @Composable
 private fun BillRow(bill: Bill, amount: Double, paid: Boolean, overdue: Boolean, fmt: NumberFormat, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     var confirmDelete by remember { mutableStateOf(false) }
-    Card(shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+    Card(shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .12f), CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Default.ReceiptLong, null, tint = MaterialTheme.colorScheme.primary) }
+                Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .11f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.ReceiptLong, null, tint = MaterialTheme.colorScheme.primary) }
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text(bill.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
@@ -295,7 +332,10 @@ private fun BillRow(bill: Bill, amount: Double, paid: Boolean, overdue: Boolean,
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(when { paid -> "Paid this month"; overdue -> "Overdue"; else -> "Payment pending" }, color = when { paid -> Green; overdue -> MaterialTheme.colorScheme.error; else -> Orange }, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                Surface(color = when { paid -> Green.copy(alpha = .10f); overdue -> MaterialTheme.colorScheme.error.copy(alpha = .10f); else -> Orange.copy(alpha = .13f) }, shape = RoundedCornerShape(50)) {
+                    Text(when { paid -> "PAID"; overdue -> "OVERDUE"; else -> "UPCOMING" }, color = when { paid -> Green; overdue -> MaterialTheme.colorScheme.error; else -> Orange }, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                }
+                Spacer(Modifier.weight(1f))
                 TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 5.dp)) { Icon(Icons.Default.Edit, null, modifier = Modifier.size(15.dp)); Text("Edit") }
                 TextButton(onClick = { confirmDelete = true }, contentPadding = PaddingValues(horizontal = 5.dp)) { Icon(Icons.Default.Delete, null, modifier = Modifier.size(15.dp)); Text("Delete") }
                 Button(onClick = onToggle, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)) { Icon(Icons.Default.Check, null, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(3.dp)); Text(if (paid) "Undo" else "Paid") }
