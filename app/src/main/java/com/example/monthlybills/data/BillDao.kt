@@ -11,6 +11,9 @@ interface BillDao {
     @Query("SELECT * FROM payments ORDER BY paidAt DESC")
     fun observePayments(): Flow<List<Payment>>
 
+    @Query("SELECT * FROM monthly_amounts WHERE monthKey = :monthKey")
+    fun observeMonthlyAmounts(monthKey: String): Flow<List<MonthlyAmount>>
+
     @Insert
     suspend fun insertBill(bill: Bill): Long
 
@@ -19,6 +22,9 @@ interface BillDao {
 
     @Delete
     suspend fun deleteBill(bill: Bill)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun setMonthlyAmount(amount: MonthlyAmount)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun markPaid(payment: Payment)

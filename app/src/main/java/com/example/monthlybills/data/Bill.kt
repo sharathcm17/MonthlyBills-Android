@@ -21,3 +21,10 @@ data class Payment(
     val paidAt: Long = System.currentTimeMillis(),
     val amountPaid: Double
 )
+
+@Entity(tableName = "monthly_amounts", primaryKeys = ["billId", "monthKey"])
+data class MonthlyAmount(
+    val billId: Long,
+    val monthKey: String,
+    val amount: Double
+)
