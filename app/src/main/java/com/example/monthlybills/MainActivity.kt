@@ -3,7 +3,7 @@ package com.example.monthlybills
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
@@ -51,7 +51,7 @@ private val LightCanvas = Color(0xFFF5F7F8)
 private val LightInk = Color(0xFF17212B)
 private val LightMuted = Color(0xFF75818D)
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
