@@ -50,3 +50,7 @@ Every push to `main` triggers an APK build automatically.
 - Notification permission must be granted on Android 13 and newer.
 - Biometric lock requires the device to have secure screen lock and an enrolled supported biometric or device credential. The lock is applied when the app is launched; this version does not lock instantly on every app background transition.
 - Debug APK is for personal testing. A signed release APK requires a signing key and GitHub repository secrets.
+
+
+### App icon (v2.3)
+The launcher icon is included in all standard Android density folders and as an adaptive icon for supported Android launchers.
